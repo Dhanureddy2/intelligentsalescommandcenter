@@ -11,7 +11,7 @@
 
 <VBox width="100%" class="sapUiMediumMargin">
 
-    <!-- ================= HEADER SWITCH ================= -->
+    <!-- ================= SEGMENT SWITCH ================= -->
     <Toolbar>
         <SegmentedButton selectedKey="employee" selectionChange="onSegmentChange">
             <items>
@@ -58,10 +58,13 @@
             height="300px"
             width="100%"
             vizType="column"
-            uiConfig="{applicationSet:'fiori'}">
+            uiConfig="{applicationSet:'fiori'}"
+            dataset="{
+                path: '/Orders'
+            }">
 
             <viz:dataset>
-                <viz.data:FlattenedDataset data="{/Orders}">
+                <viz.data:FlattenedDataset>
                     <viz.data:dimensions>
                         <viz.data:DimensionDefinition
                             name="Order"
@@ -101,7 +104,7 @@
         <ComboBox
             id="filterBox"
             width="200px"
-            items="{/Employees}">
+            items="{path:'/Employees'}">
             <core:Item
                 key="{EmployeeID}"
                 text="{FirstName} {LastName}"/>
@@ -126,8 +129,10 @@
         growing="true"
         growingThreshold="20"
         items="{
-            path:'/Orders',
-            parameters:{ $expand:'Customer,Employee' }
+            path: '/Orders',
+            parameters: {
+                $expand: 'Customer,Employee'
+            }
         }">
 
         <columns>
