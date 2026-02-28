@@ -1,0 +1,159 @@
+<mvc:View
+    controllerName="project1.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds">
+
+<Page title="Intelligent Sales Command Center">
+
+<VBox width="100%" class="sapUiMediumMargin">
+
+    <!-- ================= HEADER SWITCH ================= -->
+    <Toolbar>
+        <SegmentedButton selectedKey="employee" selectionChange="onSegmentChange">
+            <items>
+                <SegmentedButtonItem key="employee" text="Employee"/>
+                <SegmentedButtonItem key="product" text="Products"/>
+            </items>
+        </SegmentedButton>
+    </Toolbar>
+
+    <!-- ================= KPI CARDS ================= -->
+    <HBox wrap="Wrap" justifyContent="SpaceAround" class="sapUiMediumMarginTop">
+
+        <GenericTile header="Total Revenue">
+            <TileContent>
+                <NumericContent value="{kpi>/totalRevenue}" unit="$"/>
+            </TileContent>
+        </GenericTile>
+
+        <GenericTile header="Total Orders">
+            <TileContent>
+                <NumericContent value="{kpi>/totalOrders}"/>
+            </TileContent>
+        </GenericTile>
+
+        <GenericTile header="Pending Orders">
+            <TileContent>
+                <NumericContent value="{kpi>/pendingOrders}" valueColor="Critical"/>
+            </TileContent>
+        </GenericTile>
+
+        <GenericTile header="Completed Orders">
+            <TileContent>
+                <NumericContent value="{kpi>/completedOrders}" valueColor="Good"/>
+            </TileContent>
+        </GenericTile>
+
+    </HBox>
+
+    <!-- ================= CHART ================= -->
+    <VBox class="sapUiMediumMarginTop">
+
+        <viz:VizFrame
+            id="revenueChart"
+            height="300px"
+            width="100%"
+            vizType="column"
+            uiConfig="{applicationSet:'fiori'}">
+
+            <viz:dataset>
+                <viz.data:FlattenedDataset data="{/Orders}">
+                    <viz.data:dimensions>
+                        <viz.data:DimensionDefinition
+                            name="Order"
+                            value="{OrderID}" />
+                    </viz.data:dimensions>
+                    <viz.data:measures>
+                        <viz.data:MeasureDefinition
+                            name="Revenue"
+                            value="{Freight}" />
+                    </viz.data:measures>
+                </viz.data:FlattenedDataset>
+            </viz:dataset>
+
+            <viz:feeds>
+                <viz.feeds:FeedItem
+                    uid="valueAxis"
+                    type="Measure"
+                    values="Revenue"/>
+                <viz.feeds:FeedItem
+                    uid="categoryAxis"
+                    type="Dimension"
+                    values="Order"/>
+            </viz:feeds>
+
+        </viz:VizFrame>
+
+    </VBox>
+
+    <!-- ================= FILTER SECTION ================= -->
+    <Toolbar class="sapUiMediumMarginTop">
+
+        <SearchField
+            id="searchField"
+            width="250px"
+            placeholder="Search Order ID"/>
+
+        <ComboBox
+            id="filterBox"
+            width="200px"
+            items="{/Employees}">
+            <core:Item
+                key="{EmployeeID}"
+                text="{FirstName} {LastName}"/>
+        </ComboBox>
+
+        <ComboBox id="statusBox" width="180px">
+            <core:Item key="" text="All Status"/>
+            <core:Item key="pending" text="Pending"/>
+            <core:Item key="completed" text="Completed"/>
+        </ComboBox>
+
+        <Button
+            text="Apply"
+            type="Emphasized"
+            press="onApplyFilter"/>
+
+    </Toolbar>
+
+    <!-- ================= TABLE ================= -->
+    <Table
+        id="orderTable"
+        growing="true"
+        growingThreshold="20"
+        items="{
+            path:'/Orders',
+            parameters:{ $expand:'Customer,Employee' }
+        }">
+
+        <columns>
+            <Column><Text text="S.No"/></Column>
+            <Column><Text text="Order ID"/></Column>
+            <Column><Text text="Customer"/></Column>
+            <Column><Text text="Revenue"/></Column>
+            <Column><Text text="Status"/></Column>
+        </columns>
+
+        <items>
+            <ColumnListItem>
+                <cells>
+                    <Text text="{= ${$index}+1 }"/>
+                    <Text text="{OrderID}"/>
+                    <Text text="{Customer/CompanyName}"/>
+                    <Text text="{Freight}"/>
+                    <ObjectStatus
+                        text="{= ${ShippedDate} ? 'Completed' : 'Pending'}"
+                        state="{= ${ShippedDate} ? 'Success' : 'Warning'}"/>
+                </cells>
+            </ColumnListItem>
+        </items>
+
+    </Table>
+
+</VBox>
+</Page>
+</mvc:View>
